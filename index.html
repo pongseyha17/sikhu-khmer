@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ល្បែងបៀ ស៊ីគូខ្មែរ (Si-Khu)</title>
+
+  <!-- Bootstrap 5.3 CSS & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Khmer Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --felt-dark: #062814;
+      --felt-mid: #0e4b27;
+      --felt-light: #166a38;
+      --gold: #f5c542;
+      --gold-dark: #c9971c;
+      --card-w: 64px;
+      --card-h: 92px;
+      --card-sm-w: 44px;
+      --card-sm-h: 64px;
+    }
+
+    body {
+      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
+      background: radial-gradient(circle at center, #0d3b20 0%, #051b0e 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Top Navbar */
+    .game-header {
+      background: rgba(0, 0, 0, 0.45);
+      border-bottom: 1px solid rgba(245, 197, 66, 0.3);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-title {
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Poker Table */
+    .table-arena {
+      background: radial-gradient(ellipse at center, var(--felt-light) 0%, var(--felt-mid) 55%, var(--felt-dark) 100%);
+      border: 8px solid #4a2c11;
+      box-shadow:
+        inset 0 0 40px rgba(0, 0, 0, 0.65),
+        0 0 0 3px var(--gold-dark),
+        0 18px 40px rgba(0, 0, 0, 0.7);
+      border-radius: 36px;
+      padding: 16px;
+      position: relative;
+      min-height: calc(100vh - 86px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Grid Layout for Desktop Table */
+    .table-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 12px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .seat-slot {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 110px;
+    }
+
+    .pos-top-row {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pos-left { grid-column: 1; grid-row: 2; }
+    .pos-center { grid-column: 2; grid-row: 2; }
+    .pos-right { grid-column: 3; grid-row: 2; }
+
+    /* Player Box */
+    .player-card-box {
+      background: rgba(0, 0, 0, 0.42);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 10px 12px;
+      min-width: 190px;
+      max-width: 260px;
+      width: 100%;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .player-card-box.active-turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(245, 197, 66, 0.55);
+      background: rgba(20, 60, 35, 0.72);
+    }
+
+    .player-card-box.winner-box {
+      border-color: #22c55e;
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.8);
+    }
+
+    .badge-dealer {
+      background: linear-gradient(135deg, #f5c542, #d97706);
+      color: #111827;
+      font-weight: 700;
+    }
+
+    .badge-kid {
+      background: rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+    }
+
+    /* Playing Cards */
+    .playing-card {
+      width: var(--card-w);
+      height: var(--card-h);
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 6px;
+      font-weight: 700;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .playing-card.red { color: #dc2626; }
+    .playing-card.black { color: #1e293b; }
+
+    .playing-card.sm {
+      width: var(--card-sm-w);
+      height: var(--card-sm-h);
+      padding: 2px 4px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+    }
+
+    .playing-card.xs {
+      width: 34px;
+      height: 50px;
+      padding: 2px 3px;
+      border-radius: 5px;
+      font-size: 0.65rem;
+    }
+
+    .card-corner {
+      line-height: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .playing-card.sm .card-corner { font-size: 0.72rem; }
+    .playing-card.xs .card-corner { font-size: 0.62rem; }
+
+    .card-center-suit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.55rem;
+      opacity: 0.92;
+    }
+
+    .playing-card.sm .card-center-suit { font-size: 1.1rem; }
+    .playing-card.xs .card-center-suit { font-size: 0.85rem; }
+
+    .card-back {
+      background: repeating-linear-gradient(
+        45deg,
+        #991b1b,
+        #991b1b 6px,
+        #7f1d1d 6px,
+        #7f1d1d 12px
+      );
+      border: 2px solid #fef3c7;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-back::after {
+      content: "❖";
+      color: rgba(254, 243, 199, 0.6);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.1rem;
+    }
+
+    /* Interactive Human Cards */
+    .human-hand .playing-card.clickable {
+      cursor: pointer;
+    }
+
+    .human-hand .playing-card.clickable:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 10px 18px rgba(245, 197, 66, 0.45);
+      border-color: var(--gold);
+    }
+
+    .playing-card.match-highlight {
+      transform: translateY(-14px);
+      border: 2.5px solid #22c55e;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.85);
+    }
+
+    .playing-card.pair-highlight {
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 10px rgba(245, 197, 66, 0.6);
+    }
+
+    /* Center Table Area */
+    .center-board {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px dashed rgba(245, 197, 66, 0.4);
+      border-radius: 22px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .active-card-spot {
+      min-height: 102px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pulse-ring {
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(245, 197, 66, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(245, 197, 66, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 197, 66, 0); }
+    }
+
+    /* Open Face-up slot in front of each player */
+    .open-slot {
+      min-height: 68px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .pairs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pair-bundle {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px;
+      border-radius: 6px;
+    }
+
+    .pair-bundle .playing-card:nth-child(2) {
+      margin-left: -18px;
+    }
+
+    /* Human Bottom Zone */
+    .human-zone {
+      background: rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(245, 197, 66, 0.35);
+      border-radius: 20px;
+      padding: 12px 16px;
+      margin-top: 12px;
+    }
+
+    .human-zone.active-turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(245, 197, 66, 0.35);
+    }
+
+    .action-btn-si {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      border: 2px solid #86efac;
+      color: white;
+      font-weight: 700;
+      min-width: 120px;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.45);
+    }
+    .action-btn-si:hover:not(:disabled) {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+      transform: translateY(-2px);
+    }
+    .action-btn-si:disabled {
+      opacity: 0.4;
+      filter: grayscale(0.7);
+    }
+
+    .action-btn-minsi {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border: 2px solid #fca5a5;
+      color: white;
+      font-weight: 700;
+      min-width: 120px;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+    }
+    .action-btn-minsi:hover:not(:disabled) {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .action-btn-pair {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: 2px solid #fde68a;
+      color: #111827;
+      font-weight: 700;
+    }
+
+    /* Log box */
+    .log-box {
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .log-box::-webkit-scrollbar { width: 5px; }
+    .log-box::-webkit-scrollbar-thumb { background: rgba(245, 197, 66, 0.4); border-radius: 4px; }
+
+    /* Responsive adjustments */
+    @media (max-width: 991.98px) {
+      .table-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto auto;
+      }
+      .pos-left, .pos-center, .pos-right {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      .pos-left, .pos-right {
+        display: flex;
+        justify-content: center;
+      }
+      .table-arena {
+        border-width: 5px;
+        border-radius: 22px;
+        padding: 10px;
+      }
+      :root {
+        --card-w: 56px;
+        --card-h: 82px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <nav class="navbar game-header px-3 py-2">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <span class="fs-4">🃏</span>
+        <span class="brand-title fs-5 mb-0">ស៊ីគូខ្មែរ (Si-Khu)</span>
+        <span class="badge bg-warning text-dark ms-1" id="roundBadge">ដៃទី 1</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#rulesModal">
+          <i class="bi bi-book"></i> របៀបលេង
+        </button>
+        <button class="btn btn-sm btn-outline-light" id="btnToggleLog" type="button" data-bs-toggle="collapse" data-bs-target="#logCollapse">
+          <i class="bi bi-list-ul"></i> ប្រវត្តិលេង
+        </button>
+        <button class="btn btn-sm btn-outline-info" id="btnSound">
+          <i class="bi bi-volume-up-fill"></i> សំឡេង
+        </button>
+        <button class="btn btn-sm btn-warning fw-bold" id="btnOpenSetup">
+          <i class="bi bi-gear-fill"></i> កំណត់ / លេងថ្មី
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container-fluid py-2 px-2 px-md-4">
+
+    <!-- Collapsible Game Log -->
+    <div class="collapse mb-2" id="logCollapse">
+      <div class="log-box border border-secondary" id="gameLog"></div>
+    </div>
+
+    <!-- Table Arena -->
+    <div class="table-arena">
+
+      <!-- Opponents & Center Grid -->
+      <div class="table-grid">
+        <!-- Top Row Opponents (Used for Top-Left, Top-Center, Top-Right) -->
+        <div class="pos-top-row" id="topRowSeats"></div>
+
+        <!-- Left Opponent -->
+        <div class="pos-left seat-slot" id="leftSeat"></div>
+
+        <!-- Center Table (Stock Pile + Active Open Card + Status) -->
+        <div class="pos-center">
+          <div class="center-board shadow">
+            <!-- Status Banner -->
+            <div class="alert alert-warning py-1 px-2 mb-2 fw-bold small text-dark" id="statusBanner">
+              សូមស្វាគមន៍មកកាន់ល្បែងបៀ ស៊ីគូ!
+            </div>
+
+            <div class="row g-2 align-items-center">
+              <!-- Remaining Stock Pile -->
+              <div class="col-5">
+                <div class="small text-warning fw-semibold mb-1">គំនរបៀនៅសល់</div>
+                <div class="d-flex flex-column align-items-center justify-content-center">
+                  <div id="stockPileVisual" class="position-relative" style="height: 68px; width: 50px;">
+                    <div class="playing-card sm card-back"></div>
+                  </div>
+                  <span class="badge bg-dark border border-warning mt-1" id="stockCountBadge">0 សន្លឹក</span>
+                </div>
+              </div>
+
+              <!-- Active Card Waiting for Si / Min-Si -->
+              <div class="col-7">
+                <div class="small text-info fw-semibold mb-1" id="activeCardLabel">បៀបើករង់ចាំស៊ី</div>
+                <div class="active-card-spot" id="activeCardDisplay">
+                  <span class="text-white-50 small">មិនទាន់មានបៀបើក</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Opponent -->
+        <div class="pos-right seat-slot" id="rightSeat"></div>
+      </div>
+
+      <!-- Bottom Human Player Zone -->
+      <div class="human-zone" id="humanZone">
+        <div class="row align-items-center g-2">
+          <!-- Human Info & Open Card Slot -->
+          <div class="col-lg-3 col-md-4">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <div>
+                <span class="fw-bold fs-6 text-warning" id="humanName">អ្នកលេង</span>
+                <span class="badge ms-1" id="humanRoleBadge">កូន</span>
+              </div>
+              <span class="badge bg-dark border border-warning text-warning" id="humanChips">10,000 កាក់</span>
+            </div>
+
+            <div class="small text-white-50 mb-1">មុខបៀរបស់អ្នក (បើកពីគំនរ/ចុះ):</div>
+            <div class="open-slot" id="humanOpenSlot">
+              <span class="text-white-50 small">ទំនេរ</span>
+            </div>
+
+            <div class="small text-white-50 mt-2 mb-1">គូដែលបានចុះរួច (<span id="humanPairCount">0</span> គូ):</div>
+            <div class="pairs-row" id="humanPairsArea"></div>
+          </div>
+
+          <!-- Human Hand Cards -->
+          <div class="col-lg-6 col-md-5 text-center">
+            <div class="small text-warning fw-semibold mb-2" id="humanPrompt">
+              រង់ចាំចែកបៀ...
+            </div>
+            <div class="human-hand d-flex flex-wrap justify-content-center gap-2" id="humanHandArea"></div>
+          </div>
+
+          <!-- Action Buttons: សុី / មិនសុី / ចុះគូទាំងអស់ / ដៃថ្មី -->
+          <div class="col-lg-3 col-md-3 d-flex flex-column gap-2 align-items-center justify-content-center">
+            <div class="d-flex gap-2 w-100 justify-content-center" id="siMinSiControls" style="display:none !important;">
+              <button class="btn btn-lg action-btn-si" id="btnSi">
+                <i class="bi bi-check-circle-fill"></i> សុី
+              </button>
+              <button class="btn btn-lg action-btn-minsi" id="btnMinSi">
+                <i class="bi bi-x-circle-fill"></i> មិនសុី
+              </button>
+            </div>
+
+            <button class="btn btn-lg action-btn-pair w-100 d-none" id="btnDropInitialPairs">
+              <i class="bi bi-layers-fill"></i> ចុះបៀមានគូទាំងអស់
+            </button>
+
+            <button class="btn btn-lg btn-warning fw-bold w-100 d-none" id="btnNextRound">
+              <i class="bi bi-arrow-clockwise"></i> លេងដៃបន្ទាប់
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Setup Modal (ជ្រើសរើសអ្នកលេង 2-6 នាក់) -->
+  <div class="modal fade" id="setupModal" data-bs-backdrop="static" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-light border-warning">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-warning fw-bold">
+            <i class="bi bi-suit-spade-fill"></i> កំណត់ការលេងបៀ ស៊ីគូខ្មែរ
+          </h5>
+          <button type="button" class="btn-close btn-close-white d-none" id="btnCloseSetup" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-warning">ឈ្មោះរបស់អ្នក</label>
+            <input type="text" class="form-control bg-secondary text-white border-0" id="inputPlayerName" value="អ្នកលេង" maxlength="14" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-warning">ជ្រើសរើសចំនួនអ្នកលេង (2 ដល់ 6 នាក់)</label>
+            <div class="btn-group w-100" role="group" id="playerCountGroup">
+              <input type="radio" class="btn-check" name="playerCount" id="pc2" value="2">
+              <label class="btn btn-outline-warning" for="pc2">2 នាក់</label>
+
+              <input type="radio" class="btn-check" name="playerCount" id="pc3" value="3">
+              <label class="btn btn-outline-warning" for="pc3">3 នាក់</label>
+
+              <input type="radio" class="btn-check" name="playerCount" id="pc4" value="4" checked>
+              <label class="btn btn-outline-warning" for="pc4">4 នាក់</label>
+
+              <input type="radio" class="btn-check" name="playerCount" id="pc5" value="5">
+              <label class="btn btn-outline-warning" for="pc5">5 នាក់</label>
+
+              <input type="radio" class="btn-check" name="playerCount" id="pc6" value="6">
+              <label class="btn btn-outline-warning" for="pc6">6 នាក់</label>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold text-warning">អ្នកធ្វើមេដំបូង</label>
+              <select class="form-select bg-secondary text-white border-0" id="selectFirstDealer">
+                <option value="human">អ្នកលេងធ្វើមេ (6 សន្លឹក)</option>
+                <option value="random" selected>ជ្រើសរើសដោយចៃដន្យ</option>
+                <option value="bot">កុំព្យូទ័រធ្វើមេ</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold text-warning">កម្រិតភ្នាល់ (កាក់)</label>
+              <select class="form-select bg-secondary text-white border-0" id="selectBet">
+                <option value="100">100 កាក់ / ដៃ</option>
+                <option value="500" selected>500 កាក់ / ដៃ</option>
+                <option value="1000">1,000 កាក់ / ដៃ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label fw-semibold text-warning">ល្បឿនលេងរបស់កុំព្យូទ័រ</label>
+            <select class="form-select bg-secondary text-white border-0" id="selectSpeed">
+              <option value="850" selected>ធម្មតា</option>
+              <option value="420">លឿន</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-warning fw-bold w-100 py-2 fs-6" id="btnStartGame">
+            <i class="bi bi-play-fill"></i> ចាប់ផ្តើមចែកបៀលេង
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal (របៀបលេង) -->
+  <div class="modal fade" id="rulesModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content bg-dark text-light border-warning">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-warning fw-bold"><i class="bi bi-book-half"></i> របៀបលេងបៀ ស៊ីគូខ្មែរ</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body small lh-lg">
+          <ol class="mb-0">
+            <li><strong>ចំនួនអ្នកលេង និងការចែកបៀ៖</strong> លេងបានពី ២ ដល់ ៦ នាក់ ប្រើបៀ ៥២ សន្លឹក (គ្មាន Joker)។ <strong>មេទទួលបាន ៦ សន្លឹក</strong> និង <strong>កូនទទួលបាន ៥ សន្លឹក</strong> (ចែកច្រាសទ្រនិចនាឡិកា)។ បៀដែលនៅសល់ដាក់ផ្កាប់នៅកណ្តាល។</li>
+            <li><strong>ចុះបៀមានគូទាំងអស់មុនលេង៖</strong> មេ និងកូន ត្រូវទម្លាក់បៀដែលមានគូលេខដូចគ្នាទាំងអស់ចេញពីដៃ (ឧ. 7♠ + 7♥)។ បើមាន ៣ សន្លឹកដូចគ្នា ចុះ ១ គូ និងទុក ១ សន្លឹក។ បើមាន ៤ សន្លឹកដូចគ្នា ចុះទាំង ២ គូ។ <em>(បើមេ ៦ សន្លឹកមានគូទាំងអស់ ៣ គូ មេឈ្នះដៃនោះភ្លាមៗ x2!)</em></li>
+            <li><strong>មេចុះ ១ សន្លឹកមុន៖</strong> មេជ្រើសរើសបៀ ១ សន្លឹកក្នុងដៃដាក់បើកមុខនៅមុខខ្លួន។</li>
+            <li><strong>ស៊ី និង មិនស៊ី៖</strong> អ្នកលេងផ្សេងទៀតតាមលំដាប់ (ច្រាសទ្រនិចនាឡិកា) អាចចុច <strong>ស៊ី</strong> លុះត្រាតែមានបៀលេខដូចគ្នានឹងបៀបើកនោះ (មិនគិតពណ៌ឬទឹកទេ) ឬចុច <strong>មិនស៊ី</strong>។</li>
+            <li><strong>ស៊ីបានហើយត្រូវចុះ ១ សន្លឹក៖</strong> អ្នកដែលស៊ីបានគូហើយ បើនៅសល់បៀក្នុងដៃ ត្រូវចុះបៀ ១ សន្លឹកបើកមុខនៅមុខខ្លួនសម្រាប់អ្នកផ្សេងស៊ីបន្ត។ បើស៊ីហើយអស់បៀពីដៃ (០ សន្លឹក) គឺ <strong>ឈ្នះដៃនោះភ្លាម!</strong></li>
+            <li><strong>បើកបៀដែលនៅសល់តាមមុខរៀងៗខ្លួន៖</strong> បើគ្មាននរណាស៊ីបៀបើកនោះទេ គំនរបៀកណ្តាលនឹងបើក ១ សន្លឹកដាក់តាមមុខអ្នកលេងបន្ទាប់រៀងៗខ្លួន ដើម្បីឲ្យអ្នកលេងរកគូស៊ីបន្ត។</li>
+            <li><strong>អ្នកឈ្នះធ្វើមេ &amp; ដៃមោឃៈ៖</strong> អ្នកឈ្នះទទួលបានកាក់ភ្នាល់ពីអ្នកចាញ់ និងឡើងធ្វើ <strong>មេ</strong> នៅដៃបន្ទាប់។ បើគំនរបៀកណ្តាលអស់ហើយគ្មានអ្នកឈ្នះ ចាត់ទុកជា <strong>មោឃៈ (ស្មើ)</strong> ហើយមេដដែលចែកម្តងទៀត។</li>
+          </ol>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-warning fw-bold" data-bs-dismiss="modal">យល់ព្រម</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round Result Modal -->
+  <div class="modal fade" id="resultModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-light border-warning text-center">
+        <div class="modal-header border-secondary justify-content-center">
+          <h4 class="modal-title text-warning fw-bold" id="resultTitle">លទ្ធផលដៃនេះ</h4>
+        </div>
+        <div class="modal-body" id="resultBody"></div>
+        <div class="modal-footer border-secondary justify-content-center">
+          <button type="button" class="btn btn-warning fw-bold px-4" id="btnModalNextRound" data-bs-dismiss="modal">
+            <i class="bi bi-arrow-clockwise"></i> លេងដៃបន្ទាប់
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    (() => {
+      // --- Constants ---
+      const SUITS = [
+        { symbol: '♠', color: 'black', name: 'ប៊ិច' },
+        { symbol: '♥', color: 'red', name: 'កឺ' },
+        { symbol: '♦', color: 'red', name: 'ការ៉ូ' },
+        { symbol: '♣', color: 'black', name: 'ជួង' }
+      ];
+      const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+      const BOT_NAMES = ['សុខា', 'បូរ៉ា', 'ចាន់ធី', 'ដារ៉ា', 'វិបុល'];
+
+      // --- State ---
+      const state = {
+        playerCount: 4,
+        humanName: 'អ្នកលេង',
+        betAmount: 500,
+        aiDelay: 850,
+        soundEnabled: true,
+        roundNumber: 1,
+        dealerIndex: 0,
+        players: [],
+        stockPile: [],
+        phase: 'SETUP', // SETUP, INITIAL_PAIRS, DEALER_FIRST_DISCARD, CHECK_EAT, EATER_DISCARD, FLIP_STOCK, ROUND_OVER
+        activeCard: null, // { rank, suit, color, ownerSeat, slotSeat, source: 'discard'|'stock' }
+        checkQueue: [],
+        currentTurnSeat: 0,
+        nextFlipSeat: 0,
+        roundToken: 0, // cancels stale timeouts
+        initialPairsDropped: false
+      };
+
+      // --- Modals ---
+      const setupModal = new bootstrap.Modal(document.getElementById('setupModal'));
+      const resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
+
+      // --- Audio Helper (Web Audio API) ---
+      let audioCtx = null;
+      function playSound(type) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+
+          if (type === 'card') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+            osc.start(now);
+            osc.stop(now + 0.08);
+          } else if (type === 'si') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          } else if (type === 'pass') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          } else if (type === 'win') {
+            osc.type = 'triangle';
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+              osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+            });
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+            osc.start(now);
+            osc.stop(now + 0.5);
+          }
+        } catch (e) { /* Ignore audio block */ }
+      }
+
+      // --- Utility Functions ---
+      function nextSeat(seat) {
+        return (seat + 1) % state.playerCount;
+      }
+
+      function createDeck() {
+        const deck = [];
+        for (const s of SUITS) {
+          for (const r of RANKS) {
+            deck.push({ rank: r, suit: s.symbol, color: s.color });
+          }
+        }
+        return deck;
+      }
+
+      // Fisher-Yates Random Shuffle
+      function shuffleDeck(deck) {
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+      }
+
+      function extractPairs(hand) {
+        const groups = {};
+        for (const c of hand) {
+          if (!groups[c.rank]) groups[c.rank] = [];
+          groups[c.rank].push(c);
+        }
+        const pairs = [];
+        const remaining = [];
+        for (const c of hand) {
+          // Process cleanly via groups
+        }
+        for (const rank of Object.keys(groups)) {
+          const arr = groups[rank];
+          while (arr.length >= 2) {
+            const c1 = arr.shift();
+            const c2 = arr.shift();
+            pairs.push([c1, c2]);
+          }
+          if (arr.length === 1) {
+            remaining.push(arr[0]);
+          }
+        }
+        return { pairs, remaining };
+      }
+
+      function findPairIndicesInHand(hand) {
+        const counts = {};
+        hand.forEach(c => counts[c.rank] = (counts[c.rank] || 0) + 1);
+        const indices = new Set();
+        hand.forEach((c, idx) => {
+          if (counts[c.rank] >= 2) indices.add(idx);
+        });
+        return indices;
+      }
+
+      function addLog(msg, type = 'info') {
+        const logEl = document.getElementById('gameLog');
+        const colors = {
+          info: 'text-light',
+          success: 'text-success fw-semibold',
+          warning: 'text-warning fw-semibold',
+          danger: 'text-danger'
+        };
+        const time = new Date().toLocaleTimeString('km-KH', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const div = document.createElement('div');
+        div.className = `mb-1 ${colors[type] || 'text-light'}`;
+        div.innerHTML = `<span class="text-white-50">[${time}]</span> ${msg}`;
+        logEl.prepend(div);
+      }
+
+      function setBanner(msg) {
+        document.getElementById('statusBanner').innerHTML = msg;
+      }
+
+      function schedule(fn, delay) {
+        const token = state.roundToken;
+        setTimeout(() => {
+          if (token === state.roundToken) fn();
+        }, delay);
+      }
+
+      // --- Card HTML Builder ---
+      function renderCardHTML(card, size = '', extraClass = '', dataAttr = '') {
+        return `
+          <div class="playing-card ${card.color} ${size} ${extraClass}" ${dataAttr}>
+            <div class="card-corner">
+              <span>${card.rank}</span>
+              <span>${card.suit}</span>
+            </div>
+            <div class="card-center-suit">${card.suit}</div>
+            <div class="card-corner align-self-end" style="transform: rotate(180deg);">
+              <span>${card.rank}</span>
+              <span>${card.suit}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- Game Initialization ---
+      function initNewMatch() {
+        state.playerCount = parseInt(document.querySelector('input[name="playerCount"]:checked').value, 10);
+        state.humanName = document.getElementById('inputPlayerName').value.trim() || 'អ្នកលេង';
+        state.betAmount = parseInt(document.getElementById('selectBet').value, 10);
+        state.aiDelay = parseInt(document.getElementById('selectSpeed').value, 10);
+        state.roundNumber = 1;
+
+        const dealerMode = document.getElementById('selectFirstDealer').value;
+        if (dealerMode === 'human') state.dealerIndex = 0;
+        else if (dealerMode === 'bot') state.dealerIndex = 1 + Math.floor(Math.random() * (state.playerCount - 1));
+        else state.dealerIndex = Math.floor(Math.random() * state.playerCount);
+
+        state.players = [];
+        for (let i = 0; i < state.playerCount; i++) {
+          state.players.push({
+            id: i,
+            name: i === 0 ? state.humanName : BOT_NAMES[i - 1],
+            isHuman: i === 0,
+            chips: 10000,
+            hand: [],
+            pairs: [],
+            openCard: null,
+            openHistoryCount: 0
+          });
+        }
+
+        document.getElementById('gameLog').innerHTML = '';
+        document.getElementById('btnCloseSetup').classList.remove('d-none');
+        setupModal.hide();
+        startRound();
+      }
+
+      function startRound() {
+        state.roundToken++;
+        state.activeCard = null;
+        state.checkQueue = [];
+        state.initialPairsDropped = false;
+
+        document.getElementById('roundBadge').textContent = `ដៃទី ${state.roundNumber}`;
+        document.getElementById('btnNextRound').classList.add('d-none');
+        document.getElementById('btnDropInitialPairs').classList.add('d-none');
+        document.getElementById('siMinSiControls').style.setProperty('display', 'none', 'important');
+
+        // Reset hands
+        state.players.forEach(p => {
+          p.hand = [];
+          p.pairs = [];
+          p.openCard = null;
+          p.openHistoryCount = 0;
+        });
+
+        // Shuffle & Deal (counter-clockwise starting from dealer: Dealer gets 6, Kids get 5)
+        const deck = shuffleDeck(createDeck());
+
+        // Deal 5 cards to everyone counter-clockwise starting from dealer's right, then dealer gets 6th card
+        for (let round = 0; round < 5; round++) {
+          for (let offset = 1; offset <= state.playerCount; offset++) {
+            const seat = (state.dealerIndex + offset) % state.playerCount;
+            state.players[seat].hand.push(deck.pop());
+          }
+        }
+        // Dealer gets 6th card
+        state.players[state.dealerIndex].hand.push(deck.pop());
+
+        // Remaining cards form stockPile
+        state.stockPile = deck;
+        playSound('card');
+
+        const dealerName = state.players[state.dealerIndex].name;
+        addLog(`--- ចាប់ផ្តើមដៃទី ${state.roundNumber} | ${dealerName} ធ្វើមេ (៦ សន្លឹក), កូន (៥ សន្លឹក) ---`, 'warning');
+
+        // Phase: Initial Pairs
+        state.phase = 'INITIAL_PAIRS';
+
+        // Bots immediately prepare/drop initial pairs after short delay
+        setBanner(`កំពុងពិនិត្យបៀមានគូទាំងអស់មុនពេលលេង...`);
+        renderAll();
+
+        // Bots drop pairs
+        schedule(() => {
+          state.players.forEach(p => {
+            if (!p.isHuman) {
+              const { pairs, remaining } = extractPairs(p.hand);
+              if (pairs.length > 0) {
+                p.pairs.push(...pairs);
+                p.hand = remaining;
+                addLog(`${p.name} បានចុះបៀមានគូចំនួន ${pairs.length} គូ។`);
+              }
+            }
+          });
+          playSound('card');
+
+          // Check if human has initial pairs
+          const humanPairIdx = findPairIndicesInHand(state.players[0].hand);
+          if (humanPairIdx.size > 0) {
+            setBanner(`សូមចុច "ចុះបៀមានគូទាំងអស់" ដើម្បីទម្លាក់គូក្នុងដៃរបស់អ្នក!`);
+            document.getElementById('btnDropInitialPairs').classList.remove('d-none');
+            renderAll();
+          } else {
+            addLog(`${state.players[0].name} គ្មានបៀគូក្នុងដៃទេ។`);
+            state.initialPairsDropped = true;
+            renderAll();
+            schedule(afterInitialPairsPhase, 600);
+          }
+        }, 650);
+      }
+
+      function handleHumanDropInitialPairs() {
+        if (state.phase !== 'INITIAL_PAIRS') return;
+        const human = state.players[0];
+        const { pairs, remaining } = extractPairs(human.hand);
+        human.pairs.push(...pairs);
+        human.hand = remaining;
+        state.initialPairsDropped = true;
+        document.getElementById('btnDropInitialPairs').classList.add('d-none');
+        playSound('si');
+        addLog(`${human.name} បានចុះបៀមានគូចំនួន ${pairs.length} គូ។`, 'success');
+        renderAll();
+        schedule(afterInitialPairsPhase, 550);
+      }
+
+      function afterInitialPairsPhase() {
+        // Check if Dealer (6 cards) paired all 6 cards -> Instant Win!
+        const dealer = state.players[state.dealerIndex];
+        if (dealer.hand.length === 0) {
+          endRound(state.dealerIndex, 'មេមានបៀ ៦ សន្លឹកត្រូវជាគូទាំងអស់ (៣ គូ) ឈ្នះភ្លាមៗ!', 2);
+          return;
+        }
+
+        // Now Dealer discards 1 card first
+        state.phase = 'DEALER_FIRST_DISCARD';
+        state.currentTurnSeat = state.dealerIndex;
+        state.nextFlipSeat = nextSeat(state.dealerIndex);
+
+        if (dealer.isHuman) {
+          setBanner(`អ្នកជាមេ! សូមចុចជ្រើសរើសបៀ ១ សន្លឹកក្នុងដៃដើម្បីចុះមុន។`);
+          renderAll();
+        } else {
+          setBanner(`${dealer.name} (មេ) កំពុងជ្រើសរើសបៀ ១ សន្លឹកចុះមុន...`);
+          renderAll();
+          schedule(() => botPlayDiscard(state.dealerIndex), state.aiDelay);
+        }
+      }
+
+      function playDiscardFromHand(seatIndex, cardIndex) {
+        const player = state.players[seatIndex];
+        const [card] = player.hand.splice(cardIndex, 1);
+        player.openCard = card;
+        playSound('card');
+
+        state.activeCard = {
+          ...card,
+          ownerSeat: seatIndex,
+          slotSeat: seatIndex,
+          source: 'discard'
+        };
+        state.nextFlipSeat = nextSeat(seatIndex);
+
+        addLog(`${player.name} បានចុះបៀបើក ${card.rank}${card.suit}។`, 'warning');
+
+        // Build checkQueue counter-clockwise excluding seatIndex
+        state.checkQueue = [];
+        for (let offset = 1; offset < state.playerCount; offset++) {
+          state.checkQueue.push((seatIndex + offset) % state.playerCount);
+        }
+
+        state.phase = 'CHECK_EAT';
+        processNextCheckEat();
+      }
+
+      function botPlayDiscard(seatIndex) {
+        const bot = state.players[seatIndex];
+        if (bot.hand.length === 0) return;
+        // Pick random card from bot hand
+        const idx = Math.floor(Math.random() * bot.hand.length);
+        playDiscardFromHand(seatIndex, idx);
+      }
+
+      function processNextCheckEat() {
+        if (state.checkQueue.length === 0) {
+          // Nobody ate -> Flip from stock pile at nextFlipSeat
+          state.phase = 'FLIP_STOCK';
+          renderAll();
+          schedule(flipFromStock, Math.min(state.aiDelay, 650));
+          return;
+        }
+
+        const responderSeat = state.checkQueue[0];
+        state.currentTurnSeat = responderSeat;
+        const responder = state.players[responderSeat];
+        const target = state.activeCard;
+
+        if (responder.isHuman) {
+          const hasMatch = responder.hand.some(c => c.rank === target.rank);
+          if (hasMatch) {
+            setBanner(`ដល់វេនអ្នក! មានបៀលេខ ${target.rank} ដូចគ្នា — ចុច "សុី" ឬ "មិនសុី"`);
+          } else {
+            setBanner(`ដល់វេនអ្នក! គ្មានលេខ ${target.rank} ដើម្បីសុីទេ — សូមចុច "មិនសុី"`);
+          }
+          renderAll();
+        } else {
+          setBanner(`${responder.name} កំពុងពិនិត្យបៀ ${target.rank}${target.suit} (សុី ឬ មិនសុី)...`);
+          renderAll();
+          schedule(() => {
+            const matchIdx = responder.hand.findIndex(c => c.rank === target.rank);
+            if (matchIdx !== -1) {
+              executeEat(responderSeat, matchIdx);
+            } else {
+              executePass(responderSeat);
+            }
+          }, state.aiDelay);
+        }
+      }
+
+      function executeEat(eaterSeat, handCardIdx) {
+        const eater = state.players[eaterSeat];
+        const eatenCard = state.activeCard;
+        const [matchingCard] = eater.hand.splice(handCardIdx, 1);
+
+        // Clear open card from the slot where activeCard was located
+        state.players[eatenCard.slotSeat].openCard = null;
+        eater.pairs.push([
+          { rank: eatenCard.rank, suit: eatenCard.suit, color: eatenCard.color },
+          matchingCard
+        ]);
+        state.activeCard = null;
+        playSound('si');
+
+        addLog(`${eater.name} បានសុីបៀ ${eatenCard.rank}${eatenCard.suit} ជាគូ!`, 'success');
+
+        // Check win!
+        if (eater.hand.length === 0) {
+          endRound(eaterSeat, `${eater.name} សុីគូចុងក្រោយអស់បៀពីដៃ!`, 1);
+          return;
+        }
+
+        // Otherwise eater must discard 1 card from hand
+        state.phase = 'EATER_DISCARD';
+        state.currentTurnSeat = eaterSeat;
+
+        if (eater.isHuman) {
+          setBanner(`អ្នកសុីបានគូហើយ! សូមចុចជ្រើសរើសបៀ ១ សន្លឹកក្នុងដៃដើម្បីចុះបន្ត។`);
+          renderAll();
+        } else {
+          setBanner(`${eater.name} សុីបានគូហើយ កំពុងជ្រើសរើសបៀ ១ សន្លឹកចុះ...`);
+          renderAll();
+          schedule(() => botPlayDiscard(eaterSeat), state.aiDelay);
+        }
+      }
+
+      function executePass(passerSeat) {
+        const passer = state.players[passerSeat];
+        playSound('pass');
+        addLog(`${passer.name} មិនសុី។`);
+        state.checkQueue.shift();
+        processNextCheckEat();
+      }
+
+      function flipFromStock() {
+        if (state.stockPile.length === 0) {
+          // Void / Draw round
+          endRound(null, 'អស់គំនរបៀនៅកណ្តាលហើយ! ដៃនេះទុកជា មោឃៈ (ស្មើ)។', 0);
+          return;
+        }
+
+        const flipSeat = state.nextFlipSeat;
+        const flipPlayer = state.players[flipSeat];
+        const card = state.stockPile.pop();
+
+        if (flipPlayer.openCard) {
+          flipPlayer.openHistoryCount++;
+        }
+        flipPlayer.openCard = card;
+        playSound('card');
+
+        state.activeCard = {
+          ...card,
+          ownerSeat: null,
+          slotSeat: flipSeat,
+          source: 'stock'
+        };
+
+        // Advance nextFlipSeat counter-clockwise for the next round of flips
+        state.nextFlipSeat = nextSeat(flipSeat);
+
+        addLog(`គ្មានអ្នកសុី -> បើកបៀពីគំនរបាន ${card.rank}${card.suit} នៅមុខ ${flipPlayer.name}។`, 'info');
+
+        // CheckQueue includes all players starting with flipSeat itself
+        state.checkQueue = [];
+        for (let offset = 0; offset < state.playerCount; offset++) {
+          state.checkQueue.push((flipSeat + offset) % state.playerCount);
+        }
+
+        state.phase = 'CHECK_EAT';
+        processNextCheckEat();
+      }
+
+      function endRound(winnerSeat, reasonMsg, multiplier) {
+        state.phase = 'ROUND_OVER';
+        state.roundToken++;
+        document.getElementById('siMinSiControls').style.setProperty('display', 'none', 'important');
+        document.getElementById('btnDropInitialPairs').classList.add('d-none');
+        document.getElementById('btnNextRound').classList.remove('d-none');
+
+        let resultHTML = `<p class="fs-6 mb-3">${reasonMsg}</p>`;
+
+        if (winnerSeat !== null) {
+          playSound('win');
+          const winner = state.players[winnerSeat];
+          const winPerPlayer = state.betAmount * multiplier;
+          let totalWon = 0;
+
+          state.players.forEach(p => {
+            if (p.id !== winnerSeat) {
+              const pay = Math.min(p.chips, winPerPlayer);
+              p.chips -= pay;
+              totalWon += pay;
+            }
+          });
+          winner.chips += totalWon;
+
+          // Winner becomes next round's Dealer (អ្នកឈ្នះធ្វើមេ)
+          state.dealerIndex = winnerSeat;
+
+          setBanner(`🏆 ${winner.name} ឈ្នះដៃទី ${state.roundNumber}! (+${totalWon.toLocaleString()} កាក់)`);
+          addLog(`🏆 ${winner.name} ឈ្នះ! ទទួលបាន +${totalWon.toLocaleString()} កាក់ និងធ្វើមេនៅដៃបន្ទាប់។`, 'success');
+
+          resultHTML += `
+            <div class="alert alert-success fw-bold">
+              🎉 អ្នកឈ្នះ៖ ${winner.name} (+${totalWon.toLocaleString()} កាក់)<br/>
+              <small class="fw-normal">${winner.name} នឹងធ្វើជា <strong>មេ</strong> នៅដៃបន្ទាប់!</small>
+            </div>
+          `;
+        } else {
+          setBanner(`⚖️ ដៃទី ${state.roundNumber} មោឃៈ (ស្មើ) — មេដដែលចែកបៀម្តងទៀត`);
+          addLog(`⚖️ ដៃនេះមោឃៈ (ស្មើ)។`, 'warning');
+          resultHTML += `
+            <div class="alert alert-secondary">
+              មិនមានការស៊ីសងកាក់ទេ។ ${state.players[state.dealerIndex].name} នៅធ្វើមេដដែល។
+            </div>
+          `;
+        }
+
+        // Show scoreboard summary
+        resultHTML += `<div class="list-group list-group-flush text-start small mt-2">`;
+        state.players.forEach(p => {
+          const isWin = p.id === winnerSeat;
+          resultHTML += `
+            <div class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center">
+              <span>${isWin ? '🏆 ' : ''}${p.name} (${p.hand.length} សន្លឹកនៅសល់, ${p.pairs.length} គូ)</span>
+              <span class="text-warning fw-bold">${p.chips.toLocaleString()} កាក់</span>
+            </div>
+          `;
+        });
+        resultHTML += `</div>`;
+
+        renderAll(winnerSeat);
+        document.getElementById('resultTitle').textContent = winnerSeat !== null ? '🎉 អបអរសាទរអ្នកឈ្នះ!' : '⚖️ លទ្ធផល៖ ស្មើ (មោឃៈ)';
+        document.getElementById('resultBody').innerHTML = resultHTML;
+        schedule(() => resultModal.show(), 450);
+      }
+
+      // --- Rendering ---
+      function renderAll(winnerSeat = null) {
+        renderOpponents(winnerSeat);
+        renderCenterBoard();
+        renderHumanZone(winnerSeat);
+      }
+
+      function renderPlayerBoxHTML(p, winnerSeat) {
+        const isDealer = p.id === state.dealerIndex;
+        const isActiveTurn = (state.phase === 'CHECK_EAT' || state.phase === 'DEALER_FIRST_DISCARD' || state.phase === 'EATER_DISCARD') && state.currentTurnSeat === p.id;
+        const isWinner = winnerSeat === p.id;
+
+        // Hidden hand cards
+        const handBacks = p.hand.map(() => `<div class="playing-card xs card-back" style="margin-left:-14px;"></div>`).join('');
+
+        // Laid down pairs
+        const pairsHTML = p.pairs.map(pair => `
+          <div class="pair-bundle">
+            ${renderCardHTML(pair[0], 'xs')}
+            ${renderCardHTML(pair[1], 'xs')}
+          </div>
+        `).join('');
+
+        // Open card slot in front of player
+        const isOpenActive = state.activeCard && state.activeCard.slotSeat === p.id;
+        const openHTML = p.openCard
+          ? renderCardHTML(p.openCard, 'sm', isOpenActive ? 'pulse-ring border-warning' : '')
+          : `<span class="text-white-50" style="font-size:0.72rem;">ទំនេរ</span>`;
+
+        return `
+          <div class="player-card-box ${isActiveTurn ? 'active-turn' : ''} ${isWinner ? 'winner-box' : ''}">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="fw-bold text-truncate" style="max-width:130px;">
+                ${p.name}
+                <span class="badge ${isDealer ? 'badge-dealer' : 'badge-kid'} ms-1">${isDealer ? 'មេ' : 'កូន'}</span>
+              </div>
+              <span class="text-warning small fw-semibold">${p.chips.toLocaleString()}</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center ps-3" style="min-height:50px;">
+                ${p.hand.length > 0 ? handBacks : '<span class="badge bg-success">អស់បៀ!</span>'}
+              </div>
+              <span class="badge bg-dark border border-secondary">${p.hand.length} សន្លឹក</span>
+            </div>
+
+            <div class="open-slot mb-1">
+              ${openHTML}
+              ${p.openHistoryCount > 0 ? `<span class="badge bg-secondary" title="បៀបើកមុន">+${p.openHistoryCount}</span>` : ''}
+            </div>
+
+            ${p.pairs.length > 0 ? `
+              <div class="mt-1">
+                <div class="text-white-50" style="font-size:0.7rem;">គូ (${p.pairs.length}):</div>
+                <div class="pairs-row">${pairsHTML}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderOpponents(winnerSeat) {
+        const topRow = document.getElementById('topRowSeats');
+        const leftSlot = document.getElementById('leftSeat');
+        const rightSlot = document.getElementById('rightSeat');
+
+        topRow.innerHTML = '';
+        leftSlot.innerHTML = '';
+        rightSlot.innerHTML = '';
+
+        const count = state.playerCount;
+        // Seat 0 is Human at bottom. Counter-clockwise seats 1..(count-1)
+        const bots = state.players.slice(1);
+
+        if (count === 2) {
+          topRow.innerHTML = renderPlayerBoxHTML(bots[0], winnerSeat);
+        } else if (count === 3) {
+          // Counter-clockwise: 1 on Top-Right, 2 on Top-Left
+          topRow.innerHTML = renderPlayerBoxHTML(bots[1], winnerSeat) + renderPlayerBoxHTML(bots[0], winnerSeat);
+        } else if (count === 4) {
+          // 1: Right, 2: Top, 3: Left
+          rightSlot.innerHTML = renderPlayerBoxHTML(bots[0], winnerSeat);
+          topRow.innerHTML = renderPlayerBoxHTML(bots[1], winnerSeat);
+          leftSlot.innerHTML = renderPlayerBoxHTML(bots[2], winnerSeat);
+        } else if (count === 5) {
+          // 1: Right, 2: Top-Right, 3: Top-Left, 4: Left
+          rightSlot.innerHTML = renderPlayerBoxHTML(bots[0], winnerSeat);
+          topRow.innerHTML = renderPlayerBoxHTML(bots[2], winnerSeat) + renderPlayerBoxHTML(bots[1], winnerSeat);
+          leftSlot.innerHTML = renderPlayerBoxHTML(bots[3], winnerSeat);
+        } else if (count === 6) {
+          // 1: Right, 2: Top-Right, 3: Top-Center, 4: Top-Left, 5: Left
+          rightSlot.innerHTML = renderPlayerBoxHTML(bots[0], winnerSeat);
+          topRow.innerHTML =
+            renderPlayerBoxHTML(bots[3], winnerSeat) +
+            renderPlayerBoxHTML(bots[2], winnerSeat) +
+            renderPlayerBoxHTML(bots[1], winnerSeat);
+          leftSlot.innerHTML = renderPlayerBoxHTML(bots[4], winnerSeat);
+        }
+      }
+
+      function renderCenterBoard() {
+        const stockCount = state.stockPile.length;
+        document.getElementById('stockCountBadge').textContent = `${stockCount} សន្លឹក`;
+        const stockVisual = document.getElementById('stockPileVisual');
+        if (stockCount === 0) {
+          stockVisual.innerHTML = `<div class="playing-card sm bg-transparent border border-secondary text-white-50 d-flex align-items-center justify-content-center" style="font-size:0.7rem;">អស់បៀ</div>`;
+        } else {
+          stockVisual.innerHTML = `
+            ${stockCount > 2 ? '<div class="playing-card sm card-back position-absolute" style="top:-3px;left:-3px;"></div>' : ''}
+            <div class="playing-card sm card-back position-relative"></div>
+          `;
+        }
+
+        const activeDisplay = document.getElementById('activeCardDisplay');
+        const activeLabel = document.getElementById('activeCardLabel');
+
+        if (state.activeCard) {
+          const slotOwner = state.players[state.activeCard.slotSeat].name;
+          activeLabel.textContent = state.activeCard.source === 'stock'
+            ? `បៀបើកពីគំនរ (មុខ ${slotOwner})`
+            : `បៀចុះពី ${slotOwner}`;
+          activeDisplay.innerHTML = renderCardHTML(state.activeCard, '', 'pulse-ring border-warning');
+        } else {
+          activeLabel.textContent = 'បៀបើករង់ចាំសុី';
+          activeDisplay.innerHTML = `<span class="text-white-50 small">មិនទាន់មានបៀបើក</span>`;
+        }
+      }
+
+      function renderHumanZone(winnerSeat) {
+        const human = state.players[0];
+        const isDealer = state.dealerIndex === 0;
+        const zone = document.getElementById('humanZone');
+
+        const isMyDiscardTurn = (state.phase === 'DEALER_FIRST_DISCARD' || state.phase === 'EATER_DISCARD') && state.currentTurnSeat === 0;
+        const isMyEatTurn = state.phase === 'CHECK_EAT' && state.currentTurnSeat === 0;
+
+        zone.classList.toggle('active-turn', isMyDiscardTurn || isMyEatTurn || winnerSeat === 0);
+
+        document.getElementById('humanName').textContent = human.name;
+        const roleBadge = document.getElementById('humanRoleBadge');
+        roleBadge.textContent = isDealer ? 'មេ' : 'កូន';
+        roleBadge.className = `badge ms-1 ${isDealer ? 'badge-dealer' : 'badge-kid'}`;
+        document.getElementById('humanChips').textContent = `${human.chips.toLocaleString()} កាក់`;
+
+        // Open slot in front of human
+        const humanOpen = document.getElementById('humanOpenSlot');
+        if (human.openCard) {
+          const isActive = state.activeCard && state.activeCard.slotSeat === 0;
+          humanOpen.innerHTML = renderCardHTML(human.openCard, 'sm', isActive ? 'pulse-ring border-warning' : '');
+        } else {
+          humanOpen.innerHTML = `<span class="text-white-50 small">ទំនេរ</span>`;
+        }
+
+        // Pairs laid down
+        document.getElementById('humanPairCount').textContent = human.pairs.length;
+        document.getElementById('humanPairsArea').innerHTML = human.pairs.map(pair => `
+          <div class="pair-bundle">
+            ${renderCardHTML(pair[0], 'xs')}
+            ${renderCardHTML(pair[1], 'xs')}
+          </div>
+        `).join('');
+
+        // Prompt & Controls
+        const promptEl = document.getElementById('humanPrompt');
+        const siControls = document.getElementById('siMinSiControls');
+        const btnSi = document.getElementById('btnSi');
+        const btnMinSi = document.getElementById('btnMinSi');
+
+        const initialPairIndices = (state.phase === 'INITIAL_PAIRS' && !state.initialPairsDropped)
+          ? findPairIndicesInHand(human.hand)
+          : new Set();
+
+        const matchIdx = isMyEatTurn && state.activeCard
+          ? human.hand.findIndex(c => c.rank === state.activeCard.rank)
+          : -1;
+
+        if (isMyEatTurn) {
+          siControls.style.setProperty('display', 'flex', 'important');
+          btnSi.disabled = (matchIdx === -1);
+          btnMinSi.disabled = false;
+          promptEl.textContent = matchIdx !== -1
+            ? `អ្នកមានបៀលេខ ${state.activeCard.rank} ត្រូវគូ! ចុច "សុី" ឬចុចលើបៀនោះ`
+            : `អ្នកគ្មានលេខ ${state.activeCard.rank} ទេ — សូមចុច "មិនសុី"`;
+        } else {
+          siControls.style.setProperty('display', 'none', 'important');
+          if (isMyDiscardTurn) {
+            promptEl.textContent = `សូមចុចជ្រើសរើសបៀ ១ សន្លឹកក្នុងដៃដើម្បីចុះ!`;
+          } else if (state.phase === 'INITIAL_PAIRS' && initialPairIndices.size > 0) {
+            promptEl.textContent = `អ្នកមានបៀគូ! សូមចុច "ចុះបៀមានគូទាំងអស់"`;
+          } else if (state.phase === 'ROUND_OVER') {
+            promptEl.textContent = `ដៃនេះបានបញ្ចប់ហើយ`;
+          } else {
+            promptEl.textContent = `កំពុងរង់ចាំវេនអ្នកលេងផ្សេង...`;
+          }
+        }
+
+        // Render Human Hand
+        const handArea = document.getElementById('humanHandArea');
+        handArea.innerHTML = human.hand.map((card, idx) => {
+          let extra = '';
+          if (isMyDiscardTurn) extra = 'clickable';
+          if (isMyEatTurn && idx === matchIdx) extra = 'clickable match-highlight';
+          if (initialPairIndices.has(idx)) extra = 'pair-highlight';
+          return renderCardHTML(card, '', extra, `data-card-index="${idx}"`);
+        }).join('');
+      }
+
+      // --- Event Listeners ---
+      document.getElementById('btnStartGame').addEventListener('click', initNewMatch);
+      document.getElementById('btnOpenSetup').addEventListener('click', () => setupModal.show());
+      document.getElementById('btnDropInitialPairs').addEventListener('click', handleHumanDropInitialPairs);
+
+      document.getElementById('btnNextRound').addEventListener('click', () => {
+        state.roundNumber++;
+        startRound();
+      });
+      document.getElementById('btnModalNextRound').addEventListener('click', () => {
+        state.roundNumber++;
+        startRound();
+      });
+
+      document.getElementById('btnSound').addEventListener('click', (e) => {
+        state.soundEnabled = !state.soundEnabled;
+        e.currentTarget.innerHTML = state.soundEnabled
+          ? '<i class="bi bi-volume-up-fill"></i> សំឡេង'
+          : '<i class="bi bi-volume-mute-fill"></i> បិទសំឡេង';
+      });
+
+      // Human clicks សុី button
+      document.getElementById('btnSi').addEventListener('click', () => {
+        if (state.phase !== 'CHECK_EAT' || state.currentTurnSeat !== 0) return;
+        const matchIdx = state.players[0].hand.findIndex(c => c.rank === state.activeCard.rank);
+        if (matchIdx !== -1) {
+          executeEat(0, matchIdx);
+        }
+      });
+
+      // Human clicks មិនសុី button
+      document.getElementById('btnMinSi').addEventListener('click', () => {
+        if (state.phase !== 'CHECK_EAT' || state.currentTurnSeat !== 0) return;
+        executePass(0);
+      });
+
+      // Human clicks a card in hand (either to Discard or to Eat matching card)
+      document.getElementById('humanHandArea').addEventListener('click', (e) => {
+        const cardEl = e.target.closest('[data-card-index]');
+        if (!cardEl) return;
+        const idx = parseInt(cardEl.dataset.cardIndex, 10);
+
+        if ((state.phase === 'DEALER_FIRST_DISCARD' || state.phase === 'EATER_DISCARD') && state.currentTurnSeat === 0) {
+          playDiscardFromHand(0, idx);
+        } else if (state.phase === 'CHECK_EAT' && state.currentTurnSeat === 0 && state.activeCard) {
+          const clickedCard = state.players[0].hand[idx];
+          if (clickedCard && clickedCard.rank === state.activeCard.rank) {
+            executeEat(0, idx);
+          }
+        }
+      });
+
+      // Show Setup Modal on initial load
+      window.addEventListener('DOMContentLoaded', () => {
+        setupModal.show();
+      });
+    })();
+  </script>
+</body>
+</html>
